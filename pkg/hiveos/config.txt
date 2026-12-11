@@ -1,0 +1,8 @@
+# Fixed HiveOS settings (h-config.sh rewrites this file from the flight sheet)
+wallet-dir = /hive-config/blunminer
+data-dir = /hive/miners/custom/blunminer/data
+log-dir = /var/log/miner/blunminer
+status-file = /run/blunminer/status.json
+gpus = all
+lanes = auto
+wpb = 2

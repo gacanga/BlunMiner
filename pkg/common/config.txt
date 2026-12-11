@@ -1,0 +1,20 @@
+# BlunMiner settings: one "key = value" per line, lines starting with # are ignored.
+
+# GPUs to use: all, or nvidia-smi numbers separated by commas (example: gpus = 0,1,3)
+gpus = all
+
+# Hashes in flight per GPU (each one uses 4 MB of GPU memory).
+# auto = number of SMs x 64, limited by the free GPU memory. Try "bench" with other values if you like.
+lanes = auto
+
+# Warps per CUDA block (1 to 4). 2 is good on every card tested.
+wpb = 2
+
+# Extra engine options. Example to share a card with another miner (dual mining):
+#   engine-args = --chunk 512 --prio lo
+# engine-args =
+
+# Folders (relative to the miner folder, or absolute)
+# wallet-dir = wallet
+# data-dir = data
+# log-dir = logs

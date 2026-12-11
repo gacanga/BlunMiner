@@ -1,0 +1,8 @@
+BlunMiner - solo GPU miner for Blokun (BLUN, blokun.org), Argon2id 4 MiB t=1 p=1.
+Copyright 2026 gacanga.  Licensed under the Apache License 2.0 (see LICENSE).
+No developer fee.
+
+The GPU engine (src/blun_host.cpp, src/blun_kernels.cu, src/blun_core.h) is original work; the
+Argon2 fill kernel is derived from BntMiner (gacanga, Apache-2.0).  The reference code was
+written from RFC 9106 (Argon2) and RFC 7693 (BLAKE2b) and checked against real Blokun blocks.
+Third-party components are listed in THIRD_PARTY_NOTICES.md.
