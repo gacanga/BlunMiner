@@ -2,7 +2,7 @@
 # BlunMiner - HiveOS stats (sourced by the Hive agent): sets $khs (total kH/s) and $stats (JSON)
 BLUN_STATUS=/run/blunminer/status.json
 khs=0
-stats='{"hs":[],"hs_units":"hs","temp":[],"fan":[],"uptime":0,"ver":"1.0.0","ar":[0,0],"algo":"argon2id","bus_numbers":[]}'
+stats='{"hs":[],"hs_units":"hs","temp":[],"fan":[],"uptime":0,"ver":"1.0.1","ar":[0,0],"algo":"argon2id","bus_numbers":[]}'
 if [[ -f $BLUN_STATUS ]] && (( $(date +%s) - $(stat -c %Y "$BLUN_STATUS") < 90 )); then
   blun_gs="${gpu_stats:-$(cat /run/hive/gpu-stats.json 2>/dev/null)}"
   mapfile -t blun_busids < <(jq -r '.busids[]?' <<< "$blun_gs" 2>/dev/null)
@@ -29,6 +29,6 @@ if [[ -f $BLUN_STATUS ]] && (( $(date +%s) - $(stat -c %Y "$BLUN_STATUS") < 90 )
     --argjson up "$(jq -r '.uptime // 0' "$BLUN_STATUS")" \
     --argjson acc "$(jq -r '.ours.onMainChain // 0' "$BLUN_STATUS")" \
     --argjson sub "$(jq -r '.ours.submitted // 0' "$BLUN_STATUS")" \
-    '{hs: $hs, hs_units: "hs", temp: $temp, fan: $fan, uptime: $up, ver: "1.0.0", ar: [$acc, ($sub - $acc)], algo: "argon2id", bus_numbers: $bus}')
+    '{hs: $hs, hs_units: "hs", temp: $temp, fan: $fan, uptime: $up, ver: "1.0.1", ar: [$acc, ($sub - $acc)], algo: "argon2id", bus_numbers: $bus}')
 fi
-[[ -z $stats ]] && stats='{"hs":[],"hs_units":"hs","temp":[],"fan":[],"uptime":0,"ver":"1.0.0","ar":[0,0],"algo":"argon2id","bus_numbers":[]}'
+[[ -z $stats ]] && stats='{"hs":[],"hs_units":"hs","temp":[],"fan":[],"uptime":0,"ver":"1.0.1","ar":[0,0],"algo":"argon2id","bus_numbers":[]}'

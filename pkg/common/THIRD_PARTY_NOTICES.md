@@ -5,7 +5,7 @@ The packages also contain the following components, unmodified unless stated:
 
 | Component | Where | Licence |
 |---|---|---|
-| Blokun chain code (`src/core/*`, `src/transport/nostr.js`, `src/transport/sync-evidence.js`), github.com/lumenluz/blokun, commit 09877a2 — © 2026 Contribuidores do Blokun | `blokun/` | MIT (`blokun/LICENSE`, `blokun/THIRD_PARTY_NOTICES.md`) |
+| Blokun chain code (`src/core/*`, `src/transport/nostr.js`, `src/transport/sync-evidence.js`), github.com/lumenluz/blokun, commit a8c50dc — © 2026 Contribuidores do Blokun | `blokun/` | MIT (`blokun/LICENSE`, `blokun/THIRD_PARTY_NOTICES.md`) |
 | noble-curves / noble-hashes (Schnorr, SHA-256, Argon2id in JavaScript), bundled by Blokun — © Paul Miller | `blokun/src/vendor/` | MIT (`blokun/src/vendor/LICENSE-noble.txt`) |
 | Node.js runtime v24.14.1 (official build from nodejs.org, SHA-256 checked) | `node/` | MIT and others (`node/LICENSE`) |
 | LLVM libc++ / libc++abi / libunwind, statically linked into `blun_gpu` / `blun_gpu.exe` (built with Zig 0.17) | `bin/` | Apache-2.0 with LLVM exceptions |

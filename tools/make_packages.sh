@@ -2,10 +2,10 @@
 # make_packages.sh - builds the BlunMiner release archives in dist/:
 #   BlunMiner-<v>-windows.zip, BlunMiner-<v>-linux.tar.gz, blunminer-<v>.tar.gz (HiveOS),
 #   BlunMiner-<v>-source.tar.gz, SHA256SUMS.txt
-# Needs: build/blun_gpu and build/blun_gpu.exe (zig builds), the Blokun repo at BLOKUN_REPO (commit 09877a2),
+# Needs: build/blun_gpu and build/blun_gpu.exe (zig builds), the Blokun repo at BLOKUN_REPO (commit a8c50dc),
 #        the official Node.js archives in NODE_DIR (checked against SHASUMS256.txt).
 set -euo pipefail
-V=1.0.0
+V=1.0.1
 NODEV=v24.14.1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BLOKUN_REPO="${BLOKUN_REPO:?set BLOKUN_REPO}"
@@ -15,7 +15,7 @@ STAGE="$ROOT/stage"
 rm -rf "$DIST" "$STAGE"; mkdir -p "$DIST" "$STAGE"
 
 (cd "$NODE_DIR" && grep -E "node-$NODEV-(win-x64.zip|linux-x64.tar.xz)\$" SHASUMS256.txt | sha256sum -c -)
-[ "$(git -C "$BLOKUN_REPO" rev-parse --short=7 HEAD)" = "09877a2" ] || { echo "Blokun repo is not at 09877a2"; exit 1; }
+[ "$(git -C "$BLOKUN_REPO" rev-parse --short=7 HEAD)" = "a8c50dc" ] || { echo "Blokun repo is not at a8c50dc"; exit 1; }
 
 common() {   # $1 = package dir, $2 = config/eol flavour
   local d="$1"
@@ -28,7 +28,7 @@ common() {   # $1 = package dir, $2 = config/eol flavour
   for f in nostr sync-evidence; do git -C "$BLOKUN_REPO" show "HEAD:src/transport/$f.js" > "$d/blokun/src/transport/$f.js"; done
   for f in noble-argon2.js noble-schnorr.js LICENSE-noble.txt; do git -C "$BLOKUN_REPO" show "HEAD:src/vendor/$f" > "$d/blokun/src/vendor/$f"; done
   for f in LICENSE THIRD_PARTY_NOTICES.md package.json; do git -C "$BLOKUN_REPO" show "HEAD:$f" > "$d/blokun/$f"; done
-  echo "Blokun chain code from https://github.com/lumenluz/blokun commit 09877a2 (unmodified subset)." > "$d/blokun/SOURCE.txt"
+  echo "Blokun chain code from https://github.com/lumenluz/blokun commit a8c50dc (unmodified subset)." > "$d/blokun/SOURCE.txt"
 }
 
 # ---------------- Windows
@@ -81,7 +81,7 @@ cat > "$S/BUILD.md" <<'EOF'
    - Linux:   `python3 -m ziglang c++ -target x86_64-linux-gnu.2.17 -O2 -std=c++17 -Isrc src/blun_host.cpp -o build/blun_gpu -lpthread -ldl`
    - Windows: `python3 -m ziglang c++ -target x86_64-windows-gnu -O2 -std=c++17 -Isrc src/blun_host.cpp -o build/blun_gpu.exe`
    No CUDA toolkit is needed: the engine loads the CUDA driver (nvcuda.dll / libcuda.so.1) at run time.
-3. Packages: `BLOKUN_REPO=<clone of lumenluz/blokun at 09877a2> NODE_DIR=<folder with node-v24.14.1 archives + SHASUMS256.txt> tools/make_packages.sh`
+3. Packages: `BLOKUN_REPO=<clone of lumenluz/blokun at a8c50dc> NODE_DIR=<folder with node-v24.14.1 archives + SHASUMS256.txt> tools/make_packages.sh`
 EOF
 tar -C "$STAGE" --owner=0 --group=0 -czf "$DIST/BlunMiner-$V-source.tar.gz" "BlunMiner-$V-source"
 

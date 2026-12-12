@@ -15,9 +15,9 @@ Downloads: https://github.com/gacanga/BlunMiner/releases/latest
 
 | Package | File |
 |---|---|
-| Windows | `BlunMiner-1.0.0-windows.zip` |
-| Linux | `BlunMiner-1.0.0-linux.tar.gz` |
-| HiveOS (custom miner) | `blunminer-1.0.0.tar.gz` |
+| Windows | `BlunMiner-1.0.1-windows.zip` |
+| Linux | `BlunMiner-1.0.1-linux.tar.gz` |
+| HiveOS (custom miner) | `blunminer-1.0.1.tar.gz` |
 
 ## Supported GPUs
 
@@ -43,15 +43,15 @@ Other NVIDIA GPUs use the PTX compiled on the fly by the driver. AMD and Intel G
 ## Quick start
 
 ### Windows
-1. Unzip `BlunMiner-1.0.0-windows.zip` (for example to `C:\BlunMiner`).
+1. Unzip `BlunMiner-1.0.1-windows.zip` (for example to `C:\BlunMiner`).
 2. Optional: run `test_gpus.bat` (checks the cards in a few seconds).
 3. Start `blunminer.bat`. The miner wallet is created on the first start.
 4. **Run `show_words.bat` and write the 9 words down on paper.** Without them the mined BLUN are lost.
 
 ### Linux
 ```
-tar xzf BlunMiner-1.0.0-linux.tar.gz
-cd BlunMiner-1.0.0-linux
+tar xzf BlunMiner-1.0.1-linux.tar.gz
+cd BlunMiner-1.0.1-linux
 ./test_gpus.sh      # optional
 ./blunminer.sh      # mining (Ctrl+C to stop)
 ./words.sh          # the 9 recovery words: write them down
@@ -60,7 +60,7 @@ cd BlunMiner-1.0.0-linux
 ### HiveOS
 1. Flight sheet: *Coin* = BLUN (create it), *Wallet* = any name (not used), *Pool* = "Configure in miner",
    *Miner* = **Custom**, then *Setup Miner Config*:
-   - *Installation URL*: `https://github.com/gacanga/BlunMiner/releases/download/v1.0.0/blunminer-1.0.0.tar.gz`
+   - *Installation URL*: `https://github.com/gacanga/BlunMiner/releases/download/v1.0.1/blunminer-1.0.1.tar.gz`
    - *Miner name*: filled from the URL (`blunminer`)
    - *Hash algorithm*: `argon2id`
    - *Wallet and worker template* / *Pool URL*: any value (solo mining over Nostr)
@@ -111,6 +111,12 @@ The same options exist on the command line (`--gpus 0,1`) and as environment var
 - **The antivirus blocks `blun_gpu.exe`?** Unsigned executable: compare its hash with `SHA256SUMS.txt`
   from the release and add an exception if needed.
 - **`libcuda.so.1 not found` / `nvcuda.dll not found`**: the NVIDIA driver is not installed.
+- **0 H/s for a few minutes after start, `waiting for sync` in the log?** Normal since 1.0.1: the miner only
+  mines once its chain reaches the height announced by the relays, and pauses if it falls more than 3 blocks
+  behind. Check that `chain synced: height X` matches the other Blokun nodes.
+- **Huge "% of the network" and a height below the rest of the network?** You are mining a private side
+  branch (possible with 1.0.0 when the download stalled at start): those blocks will not count. Update to
+  1.0.1, stop the miner, delete `data/blocks/`, start again.
 
 ## Building
 See [BUILD.md](BUILD.md): NVRTC compiles the kernels, Zig builds the engine for Windows and Linux, and
@@ -118,5 +124,5 @@ See [BUILD.md](BUILD.md): NVRTC compiles the kernels, Zig builds the engine for 
 
 ## Licence / credits
 BlunMiner: Apache License 2.0 (`LICENSE`, `NOTICE`). Bundled in the packages: Blokun chain code (MIT,
-lumenluz/blokun commit 09877a2), noble cryptography (MIT, Paul Miller), Node.js runtime (MIT and others,
+lumenluz/blokun commit a8c50dc), noble cryptography (MIT, Paul Miller), Node.js runtime (MIT and others,
 see `node/LICENSE`). Details in `THIRD_PARTY_NOTICES.md`.

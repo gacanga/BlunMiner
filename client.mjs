@@ -1,4 +1,4 @@
-// client.mjs - BlunMiner 1.0.0: solo GPU miner for Blokun (BLUN).  Apache-2.0.
+// client.mjs - BlunMiner 1.0.1: solo GPU miner for Blokun (BLUN).  Apache-2.0.
 //
 // A headless Blokun node (the official chain code from github.com/lumenluz/blokun, MIT, bundled in
 // blokun/) that syncs through the Nostr relays and drives the GPU engine (bin/blun_gpu[.exe]).
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const VERSION = 'BlunMiner 1.0.0';
+const VERSION = 'BlunMiner 1.0.1';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const IS_WIN = process.platform === 'win32';
 const ENGINE = join(ROOT, 'bin', IS_WIN ? 'blun_gpu.exe' : 'blun_gpu');
@@ -473,6 +473,9 @@ process.on('SIGHUP', () => shutdown('SIGHUP'));
 
 startEngine();
 let lastHeight = -1, stableSince = Date.now(), lastStatusLog = 0, lastStatusWrite = 0;
+let behindSince = 0, behindTip = '', ignoredReported = 0, lastWaitLog = 0;
+function announcedHeight() { const h = sync.reportedHeight || 0; return h > ignoredReported ? h : 0; }
+function tipAgeMs() { try { return Date.now() - chain.tip.header.time * 1000; } catch { return Infinity; } }
 setInterval(() => {
   if (stopping) return;
   if (existsSync(join(DATA_DIR, 'stop.flag'))) {
@@ -482,12 +485,34 @@ setInterval(() => {
   }
   if (chain.height !== lastHeight) { lastHeight = chain.height; stableSince = Date.now(); }
   const relaysOk = sync.connected > 0 || Date.now() - lastConnected < 120_000;
-  // mine once the relays answered and the height stayed put for 20 s (or after 90 s anyway)
-  const ready = relaysOk && lastConnected > 0 && (Date.now() - stableSince > 20_000 || Date.now() - startedAt > 90_000);
+  // never mine below the height announced by the relays: a stalled download must not start a private side branch
+  const ann = announcedHeight();
+  const lag = ann > 0 ? ann - chain.height : 0;
+  if (lag > (mining ? 3 : 1)) {
+    if (!behindSince) { behindSince = Date.now(); behindTip = chain.tipHex; }
+    // anyone can tag an event with a fake height: if other miners' blocks keep extending our chain
+    // for 15 min while we wait, the tip is current and the announced height is bogus
+    if (Date.now() - behindSince > 900_000 && chain.tipHex !== behindTip && tipAgeMs() < 1_800_000) {
+      ignoredReported = sync.reportedHeight;
+      behindSince = 0;
+      log(`announced height ${sync.reportedHeight} not reached after 15 min while other miners' blocks keep arriving: ignored as bogus`);
+    }
+  } else behindSince = 0;
+  const caughtUp = ann > 0 ? chain.height >= ann - 1
+    : (tipAgeMs() < 3_600_000 || Date.now() - startedAt > 900_000);   // nothing announced yet: recent tip, or 15 min of waiting
+  const ready = relaysOk && lastConnected > 0 && caughtUp && Date.now() - stableSince > 20_000;
+  if (!mining && !ready && relaysOk && Date.now() - lastWaitLog > 60_000 && Date.now() - startedAt > 30_000) {
+    lastWaitLog = Date.now();
+    log(`waiting for sync: local height ${chain.height}, relays announce ${ann || '?'} (no mining until caught up)`);
+  }
   if (!mining && ready && engine.proc) {
     mining = true;
-    log(`chain synced: height ${chain.height}, ${sync.connected} relay(s) -> mining`);
+    log(`chain synced: height ${chain.height} (relays announce ${ann || '?'}), ${sync.connected} relay(s) -> mining`);
     void newJob('start');
+  } else if (mining && ann > 0 && lag > 3) {
+    mining = false;
+    sendLine('IDLE');
+    log(`${ann - chain.height} block(s) behind the relays (local ${chain.height}, announced ${ann}): paused until synced`);
   } else if (mining && !relaysOk) {
     mining = false;
     sendLine('IDLE');
