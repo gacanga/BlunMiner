@@ -1,4 +1,4 @@
-// client.mjs - BlunMiner 1.0.1: solo GPU miner for Blokun (BLUN).  Apache-2.0.
+// client.mjs - BlunMiner 1.0.2: solo GPU miner for Blokun (BLUN).  Apache-2.0.
 //
 // A headless Blokun node (the official chain code from github.com/lumenluz/blokun, MIT, bundled in
 // blokun/) that syncs through the Nostr relays and drives the GPU engine (bin/blun_gpu[.exe]).
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const VERSION = 'BlunMiner 1.0.1';
+const VERSION = 'BlunMiner 1.0.2';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const IS_WIN = process.platform === 'win32';
 const ENGINE = join(ROOT, 'bin', IS_WIN ? 'blun_gpu.exe' : 'blun_gpu');

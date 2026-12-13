@@ -15,9 +15,9 @@ Téléchargements : https://github.com/gacanga/BlunMiner/releases/latest
 
 | Paquet | Fichier |
 |---|---|
-| Windows | `BlunMiner-1.0.1-windows.zip` |
-| Linux | `BlunMiner-1.0.1-linux.tar.gz` |
-| HiveOS (custom miner) | `blunminer-1.0.1.tar.gz` |
+| Windows | `BlunMiner-1.0.2-windows.zip` |
+| Linux | `BlunMiner-1.0.2-linux.tar.gz` |
+| HiveOS (custom miner) | `blunminer-1.0.2.tar.gz` |
 
 ## Cartes prises en charge
 
@@ -44,15 +44,15 @@ Les cartes AMD et Intel ne sont pas prises en charge.
 ## Démarrage rapide
 
 ### Windows
-1. Décompresser `BlunMiner-1.0.1-windows.zip` (par exemple dans `C:\BlunMiner`).
+1. Décompresser `BlunMiner-1.0.2-windows.zip` (par exemple dans `C:\BlunMiner`).
 2. Facultatif : lancer `test_gpus.bat` (contrôle des cartes en quelques secondes).
 3. Lancer `blunminer.bat`. Au premier démarrage, le portefeuille du mineur est créé.
 4. **Lancer `show_words.bat` et recopier les 9 mots sur papier.** Sans eux, les BLUN minés sont perdus.
 
 ### Linux
 ```
-tar xzf BlunMiner-1.0.1-linux.tar.gz
-cd BlunMiner-1.0.1-linux
+tar xzf BlunMiner-1.0.2-linux.tar.gz
+cd BlunMiner-1.0.2-linux
 ./test_gpus.sh      # facultatif
 ./blunminer.sh      # minage (Ctrl+C pour arrêter)
 ./words.sh          # les 9 mots de secours : à recopier sur papier
@@ -61,7 +61,7 @@ cd BlunMiner-1.0.1-linux
 ### HiveOS
 1. Flight sheet : *Coin* = BLUN (à créer), *Wallet* = n'importe quel nom (non utilisé),
    *Pool* = « Configure in miner », *Miner* = **Custom**, puis *Setup Miner Config* :
-   - *Installation URL* : `https://github.com/gacanga/BlunMiner/releases/download/v1.0.1/blunminer-1.0.1.tar.gz`
+   - *Installation URL* : `https://github.com/gacanga/BlunMiner/releases/download/v1.0.2/blunminer-1.0.2.tar.gz`
    - *Miner name* : rempli depuis l'URL (`blunminer`)
    - *Hash algorithm* : `argon2id`
    - *Wallet and worker template* / *Pool URL* : n'importe quelle valeur (minage solo par Nostr)
@@ -118,7 +118,10 @@ Les mêmes options existent en ligne de commande (`--gpus 0,1`) et en variables 
   s'il prend plus de 3 blocs de retard. Vérifier que `chain synced: height X` correspond aux autres nœuds.
 - **« % of the network » énorme et hauteur inférieure au reste du réseau ?** Le mineur est sur une branche
   à part (possible en 1.0.0 si le téléchargement s'arrêtait au démarrage) : ces blocs ne compteront pas.
-  Passer en 1.0.1, arrêter le mineur, supprimer `data/blocks/`, relancer.
+  Passer en 1.0.2 et relancer : le mineur rejoint seul la vraie chaîne (supprimer `data/blocks/` reste possible).
+- **Hauteur bloquée pendant la première synchro en 1.0.1 (par exemple à 130 ou 216) ?** Corrigé en 1.0.2 : une
+  longue branche à part publiée sur les relais et la limite de 500 événements des relais pouvaient arrêter le
+  téléchargement pour de bon. Passer en 1.0.2.
 
 ## Compilation
 Voir [BUILD.md](BUILD.md) : NVRTC compile les noyaux, Zig construit le moteur Windows et Linux,

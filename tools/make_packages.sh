@@ -5,7 +5,7 @@
 # Needs: build/blun_gpu and build/blun_gpu.exe (zig builds), the Blokun repo at BLOKUN_REPO (commit a8c50dc),
 #        the official Node.js archives in NODE_DIR (checked against SHASUMS256.txt).
 set -euo pipefail
-V=1.0.1
+V=1.0.2
 NODEV=v24.14.1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BLOKUN_REPO="${BLOKUN_REPO:?set BLOKUN_REPO}"
@@ -26,9 +26,10 @@ common() {   # $1 = package dir, $2 = config/eol flavour
     git -C "$BLOKUN_REPO" show "HEAD:src/core/$f.js" > "$d/blokun/src/core/$f.js"
   done
   for f in nostr sync-evidence; do git -C "$BLOKUN_REPO" show "HEAD:src/transport/$f.js" > "$d/blokun/src/transport/$f.js"; done
+  cp "$ROOT/blokun-patch/src/transport/nostr.js" "$d/blokun/src/transport/nostr.js"   # BlunMiner sync fix (1.0.2)
   for f in noble-argon2.js noble-schnorr.js LICENSE-noble.txt; do git -C "$BLOKUN_REPO" show "HEAD:src/vendor/$f" > "$d/blokun/src/vendor/$f"; done
   for f in LICENSE THIRD_PARTY_NOTICES.md package.json; do git -C "$BLOKUN_REPO" show "HEAD:$f" > "$d/blokun/$f"; done
-  echo "Blokun chain code from https://github.com/lumenluz/blokun commit a8c50dc (unmodified subset)." > "$d/blokun/SOURCE.txt"
+  printf '%s\n' "Blokun chain code from https://github.com/lumenluz/blokun commit a8c50dc (subset)." "src/transport/nostr.js is patched by BlunMiner 1.0.2 (first-sync fix, see CHANGELOG.md); every other file is unmodified." > "$d/blokun/SOURCE.txt"
 }
 
 # ---------------- Windows
@@ -68,7 +69,7 @@ tar -C "$STAGE" --owner=0 --group=0 -czf "$DIST/blunminer-$V.tar.gz" "blunminer"
 # ---------------- source
 S="$STAGE/BlunMiner-$V-source"
 mkdir -p "$S"
-cp -r "$ROOT/src" "$ROOT/tools" "$ROOT/pkg" "$ROOT/client.mjs" "$S/"
+cp -r "$ROOT/src" "$ROOT/tools" "$ROOT/pkg" "$ROOT/blokun-patch" "$ROOT/client.mjs" "$ROOT/CHANGELOG.md" "$S/"
 rm -f "$S/src/blun_kernels_gen.h"
 printf '%s\n' build/ dist/ stage/ src/blun_kernels_gen.h node_modules/ > "$S/.gitignore"
 cp "$ROOT/pkg/common/README.md" "$ROOT/pkg/common/README.fr.md" "$ROOT/pkg/common/LICENSE" "$ROOT/pkg/common/NOTICE" "$ROOT/pkg/common/THIRD_PARTY_NOTICES.md" "$S/"
